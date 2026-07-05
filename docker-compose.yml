@@ -1,0 +1,52 @@
+version: "5.3"
+
+services:
+
+  # web application service
+  web:
+    #Build the image from the Dockerfile
+    build: .
+
+    # Name of the container
+    container_name: notes_app
+
+    # Map host port 8080 to container port 80
+    ports:
+      - "8080:80"
+
+    # Sync project files with the container
+    volumes:
+      - .:/var/www/html
+
+    # Start the database before the web service
+    depends_on:
+      - db
+
+# MySQL database service
+  db:
+    # Use the official MySQL 8 image
+    image: mysql:8.0
+
+    # Name of the database container
+    container_name: mysql_db
+
+    # Restart automatically if it stops
+    restart: always
+
+    # Database configuration
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: notecrud_db
+
+    # Expose MySQL port
+    ports:
+      - "3306:3306"
+
+    # Save database data and import the SQL file
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./notecrud_db.sql:/docker-entrypoint-initdb.d/notecrud_db.sql
+
+# Create a persistent volume for MySQL data
+volumes:
+  db_data:
